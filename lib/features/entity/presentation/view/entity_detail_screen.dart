@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:wikidata_catalog/common/widgets/app_scaffold.dart';
+import 'package:wikidata_catalog/features/entity/presentation/bloc/favorites/favorites_cubit.dart';
+
+import 'widgets/cached_data_banner.dart';
+
 import 'package:wikidata_catalog/common/widgets/load_error_view.dart';
-import 'package:wikidata_catalog/features/entity/domain/entity_model.dart';
 import 'package:wikidata_catalog/features/entity/domain/i_entity_repository.dart';
 import 'package:wikidata_catalog/features/entity/presentation/bloc/detail/entity_detail_bloc.dart';
 import 'package:wikidata_catalog/features/entity/presentation/bloc/detail/entity_detail_event.dart';
@@ -24,9 +26,8 @@ class EntityDetailScreen extends StatelessWidget {
       create: (context) =>
           EntityDetailBloc(context.read<IEntityRepository>())
             ..add(EntityDetailOpened(id)),
-      child: AppScaffold(
-        title: AppLocalizations.of(context).detailTitle,
-        body: BlocBuilder<EntityDetailBloc, EntityDetailState>(
+      child: Material(
+        child: BlocBuilder<EntityDetailBloc, EntityDetailState>(
           builder: (context, state) => switch (state) {
             EntityDetailLoading() => const Center(
               child: CircularProgressIndicator(),
@@ -38,9 +39,11 @@ class EntityDetailScreen extends StatelessWidget {
             EntityDetailNotFound(:final id) => Center(
               child: Text(AppLocalizations.of(context).detailNotFound(id)),
             ),
-            EntityDetailLoaded(:final entity, :final labels) => _DetailContent(
-              entity: entity,
-              labels: labels,
+            EntityDetailLoaded(:final detail) => Column(
+              children: [
+                if (detail.fromCache) const CachedDataBanner(),
+                Expanded(child: _DetailContent(detail: detail)),
+              ],
             ),
           },
         ),
@@ -50,15 +53,18 @@ class EntityDetailScreen extends StatelessWidget {
 }
 
 class _DetailContent extends StatelessWidget {
-  const _DetailContent({required this.entity, required this.labels});
+  const _DetailContent({required this.detail});
 
-  final EntityModel entity;
-  final Map<String, String> labels;
+  final EntityDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final entity = detail.entity;
+    final favorited = context.select(
+      (FavoritesCubit cubit) => cubit.contains(entity.id),
+    );
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Center(
@@ -90,6 +96,22 @@ class _DetailContent extends StatelessWidget {
                       ],
                     ),
                   ),
+                  IconButton(
+                    tooltip: favorited
+                        ? l10n.actionRemoveFavorite
+                        : l10n.actionAddFavorite,
+                    icon: Icon(favorited ? Icons.star : Icons.star_border),
+                    onPressed: () async {
+                      final saved = await context.read<FavoritesCubit>().toggle(
+                        detail,
+                      );
+                      if (!saved && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.favoriteSaveFailed)),
+                        );
+                      }
+                    },
+                  ),
                 ],
               ),
               Text(entity.description, style: theme.textTheme.bodyLarge),
@@ -113,7 +135,7 @@ class _DetailContent extends StatelessWidget {
                         ClaimRow(
                           propertyId: key,
                           values: value,
-                          labels: labels,
+                          labels: detail.labels,
                         ),
                     ],
                   ),

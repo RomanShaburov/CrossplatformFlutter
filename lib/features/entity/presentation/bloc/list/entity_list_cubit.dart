@@ -49,25 +49,14 @@ class EntityListCubit extends Cubit<EntityListState> {
       if (isClosed || generation != _generation) return;
       final known = previous.items.map((item) => item.id).toSet();
       final added = page.items.where((item) => known.add(item.id)).toList();
-      var labels = const <String, String>{};
-      try {
-        labels = await _repository.getLabels(
-          added
-              .map((item) => item.typeId)
-              .nonNulls
-              .where((id) => !previous.labels.containsKey(id)),
-        );
-      } on LoadException {
-        // Keep the new entities and fall back to their type IDs.
-      }
-      if (isClosed || generation != _generation) return;
       emit(
         EntityListState(
           status: ListStatus.ready,
           query: previous.query,
           items: [...previous.items, ...added],
-          labels: {...previous.labels, ...labels},
+          labels: {...previous.labels, ...page.labels},
           next: page.next,
+          fromCache: previous.fromCache || page.fromCache,
         ),
       );
     } on LoadException {

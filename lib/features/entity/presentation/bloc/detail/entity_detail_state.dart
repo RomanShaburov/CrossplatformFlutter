@@ -1,4 +1,4 @@
-import 'package:wikidata_catalog/features/entity/domain/entity_model.dart';
+import 'package:wikidata_catalog/features/entity/domain/i_entity_repository.dart';
 
 sealed class EntityDetailState {
   const EntityDetailState();
@@ -9,10 +9,9 @@ final class EntityDetailLoading extends EntityDetailState {
 }
 
 final class EntityDetailLoaded extends EntityDetailState {
-  const EntityDetailLoaded(this.entity, {required this.labels});
+  const EntityDetailLoaded(this.detail);
 
-  final EntityModel entity;
-  final Map<String, String> labels;
+  final EntityDetail detail;
 }
 
 final class EntityDetailNotFound extends EntityDetailState {
