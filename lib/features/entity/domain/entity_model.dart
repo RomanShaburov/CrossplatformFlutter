@@ -1,3 +1,5 @@
+const String instanceOf = 'P31';
+
 final class EntityModel {
   const EntityModel({
     required this.id,
@@ -14,6 +16,11 @@ final class EntityModel {
   final List<String> aliases;
   final Map<String, List<ClaimValue>> claims;
   final String? wikipediaTitle;
+
+  String? get typeId => switch (claims[instanceOf]?.firstOrNull) {
+    EntityRef(:final id) => id,
+    _ => null,
+  };
 }
 
 sealed class ClaimValue {
