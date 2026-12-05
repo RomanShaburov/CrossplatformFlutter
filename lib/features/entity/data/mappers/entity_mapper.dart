@@ -3,7 +3,7 @@ import '../dto/entity_dto.dart';
 
 // Properties presented by the catalogue, in the order used on the detail screen.
 const _properties = [
-  'P31',
+  instanceOf,
   'P279',
   'P17',
   'P27',
@@ -29,7 +29,7 @@ extension EntityDtoMapper on EntityDto {
 
   EntityModel toModel({bool detail = false}) {
     final properties = <String, List<ClaimValue>>{};
-    for (final key in detail ? _properties : const ['P31']) {
+    for (final key in detail ? _properties : const [instanceOf]) {
       final statements = claims?[key] ?? [];
       final preferred = statements.where((s) => s.rank == 'preferred');
       final current = preferred.isEmpty

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wikidata_catalog/common/network/load_exception.dart';
 import 'package:wikidata_catalog/features/entity/domain/i_entity_repository.dart';
-import 'package:wikidata_catalog/features/entity/presentation/utils/entity_format.dart';
 
 import 'entity_list_state.dart';
 
@@ -50,12 +49,17 @@ class EntityListCubit extends Cubit<EntityListState> {
       if (isClosed || generation != _generation) return;
       final known = previous.items.map((item) => item.id).toSet();
       final added = page.items.where((item) => known.add(item.id)).toList();
-      final labels = await _repository.getLabels(
-        added
-            .map((item) => item.typeId)
-            .nonNulls
-            .where((id) => !previous.labels.containsKey(id)),
-      );
+      var labels = const <String, String>{};
+      try {
+        labels = await _repository.getLabels(
+          added
+              .map((item) => item.typeId)
+              .nonNulls
+              .where((id) => !previous.labels.containsKey(id)),
+        );
+      } on LoadException {
+        // Keep the new entities and fall back to their type IDs.
+      }
       if (isClosed || generation != _generation) return;
       emit(
         EntityListState(

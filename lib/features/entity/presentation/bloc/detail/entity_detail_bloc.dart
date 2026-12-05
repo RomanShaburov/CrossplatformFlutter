@@ -29,7 +29,12 @@ class EntityDetailBloc extends Bloc<EntityDetailEvent, EntityDetailState> {
           for (final value in values)
             if (value case EntityRef(:final id)) id,
       ];
-      final labels = await _repository.getLabels(referenced);
+      var labels = const <String, String>{};
+      try {
+        labels = await _repository.getLabels(referenced);
+      } on LoadException {
+        // The entity is usable with the raw reference IDs.
+      }
       if (emit.isDone || isClosed) return;
       emit(EntityDetailLoaded(entity, labels: labels));
     } on LoadException {

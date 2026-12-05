@@ -1,5 +1,4 @@
 import 'package:wikidata_catalog/features/entity/domain/entity_model.dart';
-import 'package:wikidata_catalog/features/entity/presentation/utils/entity_format.dart';
 
 enum ListStatus { loading, ready, failed, loadingMore, moreFailed }
 
