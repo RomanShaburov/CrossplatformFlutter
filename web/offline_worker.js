@@ -31,9 +31,7 @@ self.addEventListener('fetch', event => {
       if (response.ok && response.type === 'basic') {
         try {
           await cache.put(key, response.clone());
-        } catch (_) {
-          // A full browser cache should not block an online start.
-        }
+        } catch {}
       }
       return response;
     } catch (error) {

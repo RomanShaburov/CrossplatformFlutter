@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wikidata_catalog/common/platform/export_result.dart';
 
-import '../../../data/favorites_repository.dart';
 import '../../../domain/i_entity_repository.dart';
+import '../../../domain/i_favorites_repository.dart';
 
 class FavoritesCubit extends Cubit<List<EntityDetail>> {
   FavoritesCubit(this._repository) : super(const []) {
     _pending = _load();
   }
 
-  final FavoritesRepository _repository;
+  final IFavoritesRepository _repository;
   late Future<void> _pending;
 
   Future<void> _load() async {

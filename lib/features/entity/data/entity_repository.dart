@@ -13,7 +13,6 @@ final class EntityRepository implements IEntityRepository {
   final IEntityDataSource _source;
   final ILocalEntityDataSource _local;
 
-  // The editorial selection from lab 2. Wikidata supplies the display data.
   static const _featuredIds = [
     'Q42',
     'Q80',
@@ -158,7 +157,6 @@ final class EntityRepository implements IEntityRepository {
             if (entity.missing == null) entity.id: entity.label,
       };
     } on LoadException {
-      // The records are already loaded and can display their raw IDs.
       return const {};
     }
   }
@@ -167,7 +165,7 @@ final class EntityRepository implements IEntityRepository {
     try {
       await write();
     } on Exception {
-      // A storage failure should not hide a successful network response.
+      return;
     }
   }
 }

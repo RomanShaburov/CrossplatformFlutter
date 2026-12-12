@@ -16,6 +16,7 @@ import 'package:wikidata_catalog/features/entity/data/api/entity_api.dart';
 import 'package:wikidata_catalog/features/entity/data/data_sources/network_entity_data_source.dart';
 import 'package:wikidata_catalog/features/entity/data/entity_repository.dart';
 import 'package:wikidata_catalog/features/entity/domain/i_entity_repository.dart';
+import 'package:wikidata_catalog/features/entity/domain/i_favorites_repository.dart';
 import 'package:wikidata_catalog/features/entity/presentation/bloc/list/entity_list_cubit.dart';
 import 'package:wikidata_catalog/l10n/app_localizations.dart';
 
@@ -35,7 +36,7 @@ class App extends StatelessWidget {
         RepositoryProvider<ILocalEntityDataSource>(
           create: (_) => LocalEntityDataSource(SharedPreferencesAsync()),
         ),
-        RepositoryProvider<FavoritesRepository>(
+        RepositoryProvider<IFavoritesRepository>(
           create: (context) =>
               FavoritesRepository(context.read<ILocalEntityDataSource>()),
         ),
@@ -55,7 +56,7 @@ class App extends StatelessWidget {
           BlocProvider(
             lazy: false,
             create: (context) =>
-                FavoritesCubit(context.read<FavoritesRepository>()),
+                FavoritesCubit(context.read<IFavoritesRepository>()),
           ),
           BlocProvider(create: (_) => ThemeCubit(settings)),
           BlocProvider(create: (_) => LocaleCubit(settings)),
