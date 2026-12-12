@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:wikidata_catalog/common/navigation/app_router.dart';
 import 'package:wikidata_catalog/features/entity/domain/entity_model.dart';
 import 'package:wikidata_catalog/features/entity/presentation/utils/claim_format.dart';
@@ -40,7 +39,7 @@ class ClaimRow extends StatelessWidget {
               switch (value) {
                 EntityRef(:final id) when labels.containsKey(id) => ActionChip(
                   label: Text(labels[id]!),
-                  onPressed: () => context.push(AppRoutes.detail(id)),
+                  onPressed: () => AppRoutes.openRelated(context, id),
                 ),
                 EntityRef(:final id) => _PlainValue(id),
                 DateValue() => _PlainValue(value.display(locale)),

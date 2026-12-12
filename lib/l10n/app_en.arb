@@ -13,6 +13,33 @@
       }
     }
   },
+  "catalogSection": "Catalogue",
+  "favoritesSection": "Favorites",
+  "selectEntity": "Select an item from the list",
+  "cachedData": "Showing saved data",
+  "favoritesEmpty": "No favorites yet",
+  "actionAddFavorite": "Add to favorites",
+  "actionRemoveFavorite": "Remove from favorites",
+  "favoriteSaveFailed": "Could not save favorites",
+  "actionExportFavorites": "Export favorites",
+  "exportDownloaded": "Downloading {name}",
+  "exportSaved": "Favorites saved to {path}",
+  "exportUnsupported": "File export is unavailable on this platform",
+  "exportFailed": "Could not export favorites",
+  "@exportDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "loadFailed": "Could not load data from Wikidata. Check your connection and try again.",
   "actionRetry": "Retry",
   "pageNotFound": "Page not found",
