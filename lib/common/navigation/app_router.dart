@@ -1,14 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wikidata_catalog/common/layout/catalog_layout.dart';
 import 'package:wikidata_catalog/common/widgets/app_scaffold.dart';
 import 'package:wikidata_catalog/features/entity/presentation/view/entity_detail_screen.dart';
-import 'package:wikidata_catalog/features/entity/presentation/view/entity_list_screen.dart';
 import 'package:wikidata_catalog/l10n/app_localizations.dart';
 
 abstract final class AppRoutes {
-  static const String list = '/';
+  static const list = '/';
+  static const favorites = '/favorites';
 
-  static String detail(String id) => '/entity/$id';
+  static String section(CatalogSection value) =>
+      value == CatalogSection.catalog ? list : favorites;
+
+  static CatalogSection sectionFor(String path) => path.startsWith(favorites)
+      ? CatalogSection.favorites
+      : CatalogSection.catalog;
+
+  static String detail(
+    String id, {
+    CatalogSection section = CatalogSection.catalog,
+  }) => '${section == CatalogSection.favorites ? favorites : ''}/entity/$id';
+
+  static void openFromList(
+    BuildContext context,
+    String id,
+    CatalogSection section,
+  ) {
+    final location = detail(id, section: section);
+    if (MediaQuery.sizeOf(context).width >= catalogWideBreakpoint) {
+      context.go(location);
+    } else {
+      context.push(location);
+    }
+  }
+
+  static void openRelated(BuildContext context, String id) {
+    final currentSection = sectionFor(GoRouterState.of(context).uri.path);
+    context.push(detail(id, section: currentSection));
+  }
 }
 
 abstract final class AppRouter {
@@ -19,15 +48,32 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: AppRoutes.list,
       routes: [
-        GoRoute(
-          path: AppRoutes.list,
-          builder: (context, state) => const EntityListScreen(),
+        ShellRoute(
+          builder: (context, state, child) {
+            final path = state.uri.path;
+            return CatalogLayout(
+              section: AppRoutes.sectionFor(path),
+              hasDetail: path.contains('/entity/'),
+              detail: child,
+            );
+          },
           routes: [
-            GoRoute(
-              path: 'entity/:id',
-              builder: (context, state) =>
-                  EntityDetailScreen(id: state.pathParameters['id']!),
-            ),
+            for (final section in CatalogSection.values)
+              GoRoute(
+                path: AppRoutes.section(section),
+                builder: (context, state) => Center(
+                  child: Text(AppLocalizations.of(context).selectEntity),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'entity/:id',
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return EntityDetailScreen(key: ValueKey(id), id: id);
+                    },
+                  ),
+                ],
+              ),
           ],
         ),
       ],

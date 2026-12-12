@@ -13,6 +13,33 @@
       }
     }
   },
+  "catalogSection": "Каталог",
+  "favoritesSection": "Избранное",
+  "selectEntity": "Выберите сущность из списка",
+  "cachedData": "Показаны сохранённые данные",
+  "favoritesEmpty": "В избранном пока ничего нет",
+  "actionAddFavorite": "Добавить в избранное",
+  "actionRemoveFavorite": "Убрать из избранного",
+  "favoriteSaveFailed": "Не удалось сохранить избранное",
+  "actionExportFavorites": "Экспортировать избранное",
+  "exportDownloaded": "Файл скачивается: {name}",
+  "exportSaved": "Избранное сохранено: {path}",
+  "exportUnsupported": "Экспорт файлов на этой платформе недоступен",
+  "exportFailed": "Не удалось экспортировать избранное",
+  "@exportDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "loadFailed": "Не удалось загрузить данные Wikidata. Проверьте подключение и попробуйте ещё раз.",
   "actionRetry": "Повторить",
   "pageNotFound": "Такой страницы нет",

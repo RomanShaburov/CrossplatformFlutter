@@ -9,6 +9,7 @@ final class EntityListState {
     this.items = const [],
     this.labels = const {},
     this.next,
+    this.fromCache = false,
   });
 
   final ListStatus status;
@@ -16,12 +17,14 @@ final class EntityListState {
   final List<EntityModel> items;
   final Map<String, String> labels;
   final int? next;
+  final bool fromCache;
 
   EntityListState withStatus(ListStatus value) => EntityListState(
     query: query,
     items: items,
     labels: labels,
     next: next,
+    fromCache: fromCache,
     status: value,
   );
 

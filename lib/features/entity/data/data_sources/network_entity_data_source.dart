@@ -21,8 +21,14 @@ final class NetworkEntityDataSource implements IEntityDataSource {
   Future<T> _load<T>(Future<T> Function() request) async {
     try {
       return await request();
-    } on DioException {
-      throw const NetworkLoadException();
+    } on DioException catch (error) {
+      throw switch (error.type) {
+        DioExceptionType.connectionError => const NoConnectionException(),
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.sendTimeout ||
+        DioExceptionType.receiveTimeout => const LoadTimeoutException(),
+        _ => const ResponseLoadException(),
+      };
     } on FormatException {
       throw const ResponseLoadException();
     } on CheckedFromJsonException {
